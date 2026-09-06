@@ -1,17 +1,15 @@
 import json
-import os
 import time
-from uuid import uuid4
 
 import pytest
 
 pytestmark = pytest.mark.integration
 
 
-def test_forwards_to_real_inventory_service(app):
-    app.config["INVENTORY_API_URL"] = os.getenv("TEST_INVENTORY_URL", "http://127.0.0.1:18080")
+def test_forwards_over_http_to_inventory_service(app, inventory_server):
+    app.config["INVENTORY_API_URL"] = inventory_server
     client = app.test_client()
-    title = "gateway-test-" + uuid4().hex
+    title = "Gateway integration test"
     response = client.post("/api/movies", json={"title": title, "description": "Integration test"})
     assert response.status_code == 201, response.data
     movie = response.json
