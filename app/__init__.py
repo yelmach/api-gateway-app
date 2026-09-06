@@ -6,21 +6,13 @@ from .config import Config
 from .billing_routes import billing_blueprint
 from .inventory_routes import inventory_blueprint
 
-
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
     
     app.config.from_object(Config)
+    if test_config is not None:
+        app.config.update(test_config)
 
-    log_directory = Path("/var/log/api-gateway")
-    log_directory.mkdir(parents=True, exist_ok=True)
-    file_handler = logging.FileHandler(log_directory / "gateway.log")
-    file_handler.setFormatter(
-        logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
-    )
-    app.logger.addHandler(file_handler)
-    app.logger.setLevel(logging.INFO)
-    
     app.register_blueprint(inventory_blueprint)
     app.register_blueprint(billing_blueprint)
 

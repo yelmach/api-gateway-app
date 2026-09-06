@@ -13,6 +13,13 @@ def publish_billing_message():
     if not isinstance(payload, dict):
         return jsonify(error="Request body must be a JSON object"), 400
 
+    for field in ("user_id", "number_of_items", "total_amount"):
+        try:
+            int(payload[field])
+        except (KeyError, TypeError, ValueError, OverflowError):
+            return jsonify(error=f"{field} is required and must be convertible to an integer"), 400
+
+    connection = None
     try:
         credentials = pika.PlainCredentials(
             current_app.config["RABBITMQ_USER"],
@@ -35,10 +42,14 @@ def publish_billing_message():
             properties=pika.BasicProperties(delivery_mode=2)
         )
         
-        connection.close()
-        
         return jsonify(message="Message posted"), 200
 
     except Exception as e:
         current_app.logger.error(f"RabbitMQ connection error: {e}")
         return jsonify(error="Failed to enqueue billing message"), 500
+    finally:
+        if connection is not None and connection.is_open:
+            try:
+                connection.close()
+            except pika.exceptions.AMQPError as e:
+                current_app.logger.warning(f"Failed to close RabbitMQ connection: {e}")

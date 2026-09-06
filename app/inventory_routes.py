@@ -23,7 +23,8 @@ def forward_to_inventory(movie_id=None):
             data=request.get_data(),
             cookies=request.cookies,
             params=request.args,
-            allow_redirects=False
+            allow_redirects=False,
+            timeout=5,
         )
 
         # Exclude hop-by-hop headers that shouldn't be forwarded to the client
